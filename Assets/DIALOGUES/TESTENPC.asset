@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac53f4063d86dfe4fb3754e47e5e9ae8, type: 3}
+  m_Name: TESTENPC
+  m_EditorClassIdentifier: 
+  npcName: Teste
+  npcPortrait: {fileID: -1445036077, guid: 162cd31cba0808b41af8c64444f52e01, type: 3}
+  dialogueLines:
+  - Fala meu querido
+  - "Voc\xEA quer uma po\xE7\xE3o?"
+  - "Foda-se eu n\xE3o tenho! kkkkkk Vai Buscar!!! "
+  - 'Tem uma naquela caixa '
+  - "Ja\xE9 valeu ent\xE3o ignorante"
+  - "Tchau lerd\xE3o"
+  - "Vai l\xE1 catar a po\xE7\xE3o cara!"
+  - "Pegou n\xE9? ent\xE3o passa ela pra c\xE1! "
+  typingSpeed: 0.05
+  autoProgressLines: 0101010001000000
+  endDialogueLines: 0000000100010101
+  autoProgressDelay: 1.5
+  voiceSound: {fileID: 8300000, guid: c6712789886b3fa478bd8323670ea420, type: 3}
+  voicePitch: 1
+  choices:
+  - dialogueIndex: 1
+    choices:
+    - Sim
+    - "N\xE3o"
+    nextDialogueIndexes: 0200000004000000
+    givesQuest: 0100
+  questInProgressIndex: 6
+  questCompleteIndex: 7
+  quest: {fileID: 11400000, guid: a052d25d14067434aa9f5a19eb1b6b04, type: 2}
