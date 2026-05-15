@@ -6,7 +6,7 @@ public class QuestController : MonoBehaviour
 {
     public static QuestController Instance {get; private set;}
     public List<QuestProgress> activeQuests = new();
-    private QuestUI questUI;
+    public QuestUI questUI;
     public List<string> handInQuestID = new();
     private void Awake()
     {
@@ -58,7 +58,7 @@ public class QuestController : MonoBehaviour
     {
         if (!RemoveRequiredItemsFromInventory(questID))
         {
-            Debug.Log("Itens Faltando");
+           // Debug.Log("Itens Faltando");
             return;
         }
         QuestProgress quest = activeQuests.Find(q => q.QuestID == questID);
@@ -78,7 +78,7 @@ public class QuestController : MonoBehaviour
     public bool RemoveRequiredItemsFromInventory(string questID)
     {
         QuestProgress quest = activeQuests.Find(q => q.QuestID == questID);
-        if(quest == null) return false;
+        if(quest == null) {Debug.Log("esse");return false;}
 
         Dictionary<int,int> requiredItems = new();
 
@@ -86,8 +86,10 @@ public class QuestController : MonoBehaviour
         {
             if(objective.type == objectiveType.CollectItem && int.TryParse(objective.objectiveID, out int itemId))
             {
+                //Debug.Log(objective.type);
                 requiredItems[itemId] = objective.requiredAmount;
             }
+            else return true;
         }
 
         Dictionary<int,int> itemCounts = InventoryController.Instance.GetItemCounts();
@@ -95,6 +97,7 @@ public class QuestController : MonoBehaviour
         {
             if(itemCounts.GetValueOrDefault(item.Key)< item.Value)
             {
+                //Debug.Log("aqui!!");
                 return false;
             }
         }

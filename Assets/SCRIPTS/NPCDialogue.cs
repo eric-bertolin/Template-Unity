@@ -28,4 +28,5 @@ public class DialogueChoice
     public int[] nextDialogueIndexes;
 
     public bool[] givesQuest;
+    public bool[] startCombat;
 }

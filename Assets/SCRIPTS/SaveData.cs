@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 [System.Serializable]
@@ -11,6 +12,10 @@ public class SaveData
    public List<QuestProgress> questProgressData;
    public List<string> handinQuestIDs;
 
+   public int playerGold;
+
+   public List<ShopInstanceData> shopStates = new();
+
 }
 
 [System.Serializable]
@@ -19,4 +24,21 @@ public class ChestSaveData
 {
     public string chestID;
     public bool IsOpened;
+}
+
+[System.Serializable]
+
+public class ShopInstanceData
+{
+    public string shopID;
+    public List<shopItemData> stock = new();
+}
+
+
+[System.Serializable]
+
+public class shopItemData
+{
+    public int itemID;
+    public int quantity;
 }

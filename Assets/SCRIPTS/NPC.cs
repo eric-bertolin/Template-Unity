@@ -1,7 +1,9 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEditor.Rendering;
+using UnityEditor.SearchService;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,11 +15,19 @@ public class NPC : MonoBehaviour, IInteractible
     private int dialogueIndex;
     private bool isTyping, isDialogueActive;
 
-    private enum QuestState{ NotStarted, InProgress, Completed}
-    private QuestState questState = QuestState.NotStarted;
+    [SerializeField] private String SceneName;
+
+    public enum QuestState{ NotStarted, InProgress, Completed}
+    public QuestState questState = QuestState.NotStarted;
+    [SerializeField]public TEAM tEAM;
+    [SerializeField]public CombatResult combatResult;
+    [SerializeField]public bool isCombatNPC;
+    public String NPCID;
+
     private void Start()
     {
-        dialogueUI = DialogueController.Instance;
+        dialogueUI = DialogueController.Instance;    
+        NPCID ??= GlobalHelper.GenerateUniqueID(gameObject);
     }
 
     public bool CanInteract()
@@ -29,7 +39,6 @@ public class NPC : MonoBehaviour, IInteractible
     {
         if(dialogueData == null || (PauseController.IsGamePaused && !isDialogueActive))
         return;
-
         if (isDialogueActive)
         {
             NextLine();
@@ -46,20 +55,16 @@ public class NPC : MonoBehaviour, IInteractible
         SyncQuestState();
         if(questState == QuestState.NotStarted)
         {
-            Debug.Log(questState);
             dialogueIndex = 0;
         }
         else if(questState == QuestState.InProgress)
         {
-            Debug.Log(questState);
             dialogueIndex = dialogueData.questInProgressIndex;
         }
         else if(questState == QuestState.Completed)
         {
-            Debug.Log(questState);
             dialogueIndex = dialogueData.questCompleteIndex;
         }
-        isDialogueActive = true;
         
         if(dialogueUI == null)
         {
@@ -74,24 +79,26 @@ public class NPC : MonoBehaviour, IInteractible
 
     private void SyncQuestState()
     {
+        if (isCombatNPC)
+        {
+            if(combatResult.jaVenceu == true)
+            questState = QuestState.Completed;
+            if(combatResult.jaBatalhou == true && combatResult.jaVenceu == false)
+            questState = QuestState.InProgress;
+        }
         if(dialogueData.quest == null) return;
-
+        
         string questID = dialogueData.quest.questID;
-        Debug.Log(QuestController.Instance.IsQuestCompleted(questID));
-        Debug.Log(QuestController.Instance.isQuestHandedIn(questID));
+        //Debug.Log(QuestController.Instance.IsQuestCompleted(questID));
+        //Debug.Log(QuestController.Instance.isQuestHandedIn(questID));
         if (QuestController.Instance.IsQuestCompleted(questID) || QuestController.Instance.isQuestHandedIn(questID))
         {
             questState = QuestState.Completed;
-            Debug.Log("completa");
+            //Debug.Log("completa");
         }
         else if (QuestController.Instance.IsQuestActive(questID))
         {
             questState = QuestState.InProgress;
-
-        }
-        else
-        {
-            questState = QuestState.NotStarted;
         }
     }
     void NextLine()
@@ -112,6 +119,7 @@ public class NPC : MonoBehaviour, IInteractible
 
         foreach(DialogueChoice dialogueChoice in dialogueData.choices)
         {
+            Debug.Log(dialogueChoice.dialogueIndex);
             if(dialogueChoice.dialogueIndex == dialogueIndex)
             {
                 DisplayChoices(dialogueChoice);
@@ -171,22 +179,30 @@ public class NPC : MonoBehaviour, IInteractible
         {
             int nextIndex = choice.nextDialogueIndexes[i];
             bool givesQuest = choice.givesQuest[i];
-            dialogueUI.CreateChoiceButton(choice.choices[i], () => ChooseOption(nextIndex, givesQuest));
+            bool startBattle = choice.startCombat[i];
+            dialogueUI.CreateChoiceButton(choice.choices[i], () => ChooseOption(nextIndex, givesQuest,startBattle));
         }
     }
-
-    void ChooseOption(int nextIndex, bool givesQuest)
+    
+    void ChooseOption(int nextIndex, bool givesQuest, bool startBattle)
     {
         if (givesQuest)
         {
             QuestController.Instance.AcceptQuest(dialogueData.quest);
             questState = QuestState.InProgress;
+            Debug.Log(questState);
+        }
+        if (startBattle)
+        {
+            combatResult.jaBatalhou = true;
+           // SaveController.Instance.SaveGame();
+            DataManager.Instance.nPC = this;
+            SceneController.ChangeScene(SceneName);
         }
         dialogueIndex = nextIndex;
         dialogueUI.ClearChoices();
         DisplayCurrentLine();
     }
-
     void DisplayCurrentLine()
     {
         StopAllCoroutines();

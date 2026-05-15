@@ -5,15 +5,13 @@ public class CurrencyController : MonoBehaviour
 {
     public static CurrencyController Instance;
     [SerializeField] private int startingGold = 100;
-    private int playerGold = 100;
+    private int playerGold;
     public event Action<int> OnGoldChanged;
 
     private void Awake()
     {
         if(Instance != null && Instance != this)
-        {
             Destroy(gameObject);
-        }
         else
         {
             Instance = this;
@@ -32,6 +30,18 @@ public class CurrencyController : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    public void addGold(int amount)
+    {
+        playerGold += amount;
+        OnGoldChanged?.Invoke(playerGold);
+    }
+
+    public void SetGold(int amount)
+    {
+        playerGold = amount;
+        OnGoldChanged?.Invoke(playerGold);
     }
     
 }

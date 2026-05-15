@@ -96,7 +96,6 @@ public class InventoryController : MonoBehaviour
             }
         }
 
-        Debug.Log("Inventory is full!");
         return false;
     }
 

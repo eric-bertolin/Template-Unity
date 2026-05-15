@@ -36,6 +36,9 @@ MonoBehaviour:
     - "N\xE3o"
     nextDialogueIndexes: 0200000004000000
     givesQuest: 0100
+    startCombat: 0000
   questInProgressIndex: 6
   questCompleteIndex: 7
+  WasBeatenIndex: 0
+  WasNotBeatenIndex: 0
   quest: {fileID: 11400000, guid: a052d25d14067434aa9f5a19eb1b6b04, type: 2}

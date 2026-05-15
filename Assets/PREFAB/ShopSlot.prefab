@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 4719941092779665766}
   - component: {fileID: 4560487883990591509}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: PriceText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

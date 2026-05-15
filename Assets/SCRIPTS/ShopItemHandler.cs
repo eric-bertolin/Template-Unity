@@ -1,0 +1,67 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class ShopItemHandler : MonoBehaviour, IPointerClickHandler
+{
+    private bool isShopItem;
+    public Slot originalInventorySlot;
+
+    public void Initialise(bool shopItem) => isShopItem = shopItem;
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if(eventData.button == PointerEventData.InputButton.Right)
+        {
+            if(isShopItem) BuyItem();
+            else SellItem();
+
+        }
+    }
+
+    private void BuyItem()
+    {
+        Item item = GetComponent<Item>();
+        ShopSlot slot = GetComponentInParent<ShopSlot>();
+        if(!item || !slot) return;
+        
+        if(CurrencyController.Instance.GetGold()< slot.itemPrice)
+        {
+            Debug.Log("ouro insuficiente");
+            return;
+        }
+
+        GameObject itemPrefab = FindAnyObjectByType<ItemDictionary>().GetItemPrefab(item.ID);
+        if (InventoryController.Instance.AddItem(itemPrefab))
+        {
+            CurrencyController.Instance.SpendGold(slot.itemPrice);
+            ShopController.Instance.RefreshPlayerInventoryDisplay();
+            ShopController.Instance.RemoveItemFromShop(item.ID, 1);
+        }
+        else
+        {
+            Debug.Log("inventário cheio");
+        }
+    }
+
+    private void SellItem()
+    {
+        Item item = GetComponent<Item>();
+        ShopSlot slot = GetComponentInParent<ShopSlot>();
+        if(!item|| !slot|| !originalInventorySlot) return;
+
+        Item invItem = originalInventorySlot.currentItem?.GetComponent<Item>();
+        if(!invItem) return;
+
+        if(invItem.quantity > 1) invItem.RemoveFromStack(1);
+        else
+        {
+            Destroy(originalInventorySlot.currentItem);
+            originalInventorySlot.currentItem = null;
+        }
+
+        InventoryController.Instance.RebuildItemCounts();
+        CurrencyController.Instance.addGold(slot.itemPrice);
+        ShopController.Instance.RefreshPlayerInventoryDisplay();
+        ShopController.Instance.AddItemShop(item.ID, 1);
+    }
+}
